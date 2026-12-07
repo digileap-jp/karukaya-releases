@@ -215,7 +215,7 @@ F1（Mac はメニューの「ヘルプ」）で、使い方と、すべての�
 | `ui.fontSize` | タブ・見出し・ステータスバー・メニューなど、エディタとターミナル以外の文字の大きさ（px）。初期値は 13 |
 | `tree.fontSize` | ツリーの文字の大きさ（px）。`null`（初期値）なら `ui.fontSize` に合わせる |
 | `editor.wordWrap` | 長い行を折り返すか。Alt+Z（Mac は Option+Z）でも切り替えられる |
-| `startup.folder` | 起動したときに開くフォルダ。`"last"`（初期値。最後に開いていたフォルダ）、`"none"`、またはフォルダのパス |
+| `startup.folder` | 起動したときに開くフォルダ。`"last"`（初期値。前回終わったときに開いていた窓をすべて開き直す）、`"none"`、またはフォルダのパス |
 | `terminal.macOptionIsMeta` | Mac のターミナルで、Option キーをメタキーとして使うか。初期値は `false` |
 | `update.check` | 起動したときに、新しい版があるかを調べるか（GitHub に問い合わせる）。初期値は `true`。新しい版があれば、ステータスバーの右端に出る |
 
