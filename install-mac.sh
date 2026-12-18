@@ -27,11 +27,12 @@ if pgrep -x karukaya >/dev/null 2>&1; then
   fail "Karukaya が開いています。閉じてから、もう一度実行してください"
 fi
 
-# 最新の版と、Mac 用の .dmg の URL（jq がない Mac でも動くように、grep と sed で取り出す）
+# 最新の版と、Mac 用の .dmg の URL（jq がない Mac でも動くように、grep と sed で取り出す）。
+# .dmg は Mac 用の 1 つだけ。名前は版で違う（0.1.x は _universal.dmg、正式版からは _Mac.dmg）ので、拡張子で探す
 json=$(curl -fsSL "https://api.github.com/repos/$REPO/releases/latest") ||
   fail "最新の版を調べられませんでした。ネットにつながっているか確かめてください"
 version=$(printf '%s\n' "$json" | grep -o '"tag_name": *"[^"]*"' | head -n 1 | sed 's/.*"\([^"]*\)"$/\1/')
-url=$(printf '%s\n' "$json" | grep -o '"browser_download_url": *"[^"]*_universal\.dmg"' | head -n 1 | sed 's/.*"\(https:[^"]*\)"$/\1/')
+url=$(printf '%s\n' "$json" | grep -o '"browser_download_url": *"[^"]*\.dmg"' | head -n 1 | sed 's/.*"\(https:[^"]*\)"$/\1/')
 [ -n "$url" ] || fail "最新の版（$version）に Mac 用のファイルが見つかりませんでした"
 
 tmp=$(mktemp -d)
