@@ -3,7 +3,7 @@
 AI CLI（Claude Code、Codex など）で開発する人のための、軽いデスクトップエディタです。
 AI が書き換えたファイルをすぐに見つけ、差分を確かめ、次の指示を出せます。
 
-**今はベータ版です。** 動きや画面が予告なく変わることがあります。不具合や気付いたことは、Karukaya を教えてくれた人に知らせてください。
+不具合や気付いたことは、Karukaya を教えてくれた人に知らせてください。
 
 ## できること
 
@@ -23,51 +23,40 @@ AI が書き換えたファイルをすぐに見つけ、差分を確かめ、�
 
 | OS | ファイル |
 |---|---|
-| Windows 11 | `Karukaya_<版>_x64-setup.exe` |
-| Mac（Apple シリコン・Intel のどちらも） | `Karukaya_<版>_universal.dmg` |
-| Linux（Ubuntu 22.04 以降・Debian） | `Karukaya_<版>_amd64.deb` |
+| Windows 11 | `Karukaya_<版>_Windows-setup.exe` |
+| Mac（Apple シリコン・Intel のどちらも） | `Karukaya_<版>_Mac.dmg` |
+| Linux（Ubuntu 22.04 以降・Debian） | `Karukaya_<版>_Linux_amd64.deb` |
 
-新しい版が出ると、起動したときにステータスバーの右端に「新しい版 vX.Y.Z があります」と出ます（0.1.4 から）。押すと、ダウンロードのページを開きます（Mac は、入れ直すコマンドをコピーします）。それより前の版を使っている人は、ときどき Releases を見てください。
+ほかのファイル（`.app.tar.gz`・`.sig`・`latest.json`）は、自動の更新で使うものです。ダウンロードしなくてかまいません。
+
+新しい版が出ると、起動したときに裏でダウンロードし、ステータスバーの右端に「再起動して vX.Y.Z に更新」と出ます（1.0.0 から）。押したときだけ、Karukaya を再起動して新しい版にします（勝手には再起動しません）。保存していない変更があるときは、先に確かめます。Linux では、入れ替えるときにパスワードを聞かれます。
+
+0.1.x を使っている人は、1.0.0 だけは手で入れてください（ステータスバーの「新しい版 v1.0.0 があります」から。Mac は、そこでコピーされるコマンドを、Karukaya を終了してから「ターミナル」で実行します）。
 
 ## 入れ方
 
-Karukaya には、まだ電子署名をしていません。そのため、最初に開くときに OS が警告を出します。次の手順で進めてください。
+Karukaya には、DigiLeap LLC の電子署名をしています（Mac は Apple の公証も済んでいます）。
 
 ### Windows
 
-1. `Karukaya_<版>_x64-setup.exe` を開く
-2. 「Windows によって PC が保護されました」と出たら、「詳細情報」を押し、「実行」を押す
-3. あとはセットアップの案内に従う
+1. `Karukaya_<版>_Windows-setup.exe` を開く
+2. セットアップの案内に従う
+
+「Windows によって PC が保護されました」と出たときは、「詳細情報」を押し、発行元が「DIGILEAP, LIMITED LIABILITY COMPANY」になっていることを確かめてから、「実行」を押してください（出始めたばかりのアプリには、しばらく出ることがあります）。
 
 消すときは、「設定」→「アプリ」→「インストールされているアプリ」から Karukaya をアンインストールします。
 
 ### Mac
 
-**ターミナルで入れる（おすすめ）**：次の 1 行を実行します。最新の版を「アプリケーション」に入れ、最初に開くときの警告も出ません。新しい版にするときも、同じ 1 行を実行します（Karukaya を「終了」（⌘Q）してから。窓を閉じただけでは、Karukaya は終わっていません）。
+1. `Karukaya_<版>_Mac.dmg` を開き、Karukaya を「アプリケーション」にドラッグする
+2. 「アプリケーション」の Karukaya を開く。「インターネットからダウンロードされたアプリケーションです」と出たら、「開く」を押す
 
-```bash
-curl -fsSL https://raw.githubusercontent.com/digileap-jp/karukaya-releases/main/install-mac.sh | sh
-```
-
-途中で「ターミナルで karukaya . と打って起動できるようにしますか？」と聞かれます。`y` を押すと、Mac のパスワードを聞かれます。中で何をしているかは [install-mac.sh](install-mac.sh) で読めます。
-
-**ブラウザでダウンロードして入れる**：
-
-1. `Karukaya_<版>_universal.dmg` を開き、Karukaya を「アプリケーション」にドラッグする
-2. 「アプリケーション」の Karukaya を開く。「開けません」「Apple は検証できませんでした」と出たら、「完了」（または「OK」）で閉じる
-3. 「システム設定」→「プライバシーとセキュリティ」を開き、下のほうの「"Karukaya" は Mac を保護するためにブロックされました」の横の「このまま開く」を押す
-4. もう一度出る確認で「このまま開く」を押し、Mac のパスワードを入れる
-
-2 回目からは、普通に開けます。うまくいかないときは、ターミナルで次を実行してから開いてください。
-
-```bash
-xattr -dr com.apple.quarantine /Applications/Karukaya.app
-```
+ターミナルで `karukaya .` と打って起動できるようにするには、Karukaya のメニューの「Karukaya」→「ターミナルから起動できるようにする…」を一度押します（下の「ターミナルから起動する」）。
 
 ### Linux
 
 ```bash
-sudo apt install ./Karukaya_<版>_amd64.deb
+sudo apt install ./Karukaya_<版>_Linux_amd64.deb
 ```
 
 アプリの一覧から Karukaya を開けます。消すときは `sudo apt remove karukaya` です。
@@ -217,7 +206,7 @@ F1（Mac はメニューの「ヘルプ」）で、使い方と、すべての�
 | `editor.wordWrap` | 長い行を折り返すか。Alt+Z（Mac は Option+Z）でも切り替えられる |
 | `startup.folder` | 起動したときに開くフォルダ。`"last"`（初期値。前回終わったときに開いていた窓をすべて開き直す）、`"none"`、またはフォルダのパス |
 | `terminal.macOptionIsMeta` | Mac のターミナルで、Option キーをメタキーとして使うか。初期値は `false` |
-| `update.check` | 起動したときに、新しい版があるかを調べるか（GitHub に問い合わせる）。初期値は `true`。新しい版があれば、ステータスバーの右端に出る |
+| `update.check` | 起動したときに、新しい版があるかを調べるか（GitHub に問い合わせる）。初期値は `true`。新しい版があれば裏でダウンロードし、ステータスバーの右端に「再起動して更新」を出す。`false` にすると、調べず、更新もしない |
 
 **ターミナルで日本語の字間が空くとき**：英数字と日本語の幅がちょうど 1:2 のフォント（`BIZ UDGothic`。Mac・Windows に最初から入っています）を `terminal.fontFamily` に指定すると、そろいます。
 
