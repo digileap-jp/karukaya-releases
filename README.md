@@ -3,6 +3,8 @@
 AI CLI（Claude Code、Codex など）で開発する人のための、軽いデスクトップエディタです。
 AI が書き換えたファイルをすぐに見つけ、差分を確かめ、次の指示を出せます。
 
+紹介ページ：https://digileap-jp.github.io/karukaya-releases/
+
 不具合や気付いたことは、Karukaya を教えてくれた人に知らせてください。
 
 ## できること
