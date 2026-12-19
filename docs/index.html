@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Karukaya（カルカヤ）｜風を止めないエディタ</title>
+<meta property="og:type" content="website">
+<meta property="og:title" content="Karukaya（カルカヤ）｜風を止めないエディタ">
+<meta property="og:description" content="AI CLI で開発する人のための、軽いデスクトップエディタ。AI が書き換えたファイルをすぐに見つけ、差分を確かめ、次の指示を出せます。">
+<meta name="description" content="AI CLI で開発する人のための、軽いデスクトップエディタ。AI が書き換えたファイルをすぐに見つけ、差分を確かめ、次の指示を出せます。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='100 100 824 824'%3E%3Crect x='100' y='100' width='824' height='824' rx='184' fill='%231e1f22'/%3E%3Cg fill='none' stroke='%23e9e4d8' stroke-width='56' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M380 360 245 512 380 664M644 360 779 512 644 664'/%3E%3C/g%3E%3Cpath d='M415 790Q440 500 625 230 590 550 415 790Z' fill='%23d8a74a'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@700&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap">
+<style>
+/* 色はアプリと同じ。穂の金・画面の墨・変更の印（青＝変更、緑＝追加、赤＝削除） */
+:root{color-scheme:light;--gold:#d8a74a;--straw:#f0d693;--ink:#1e1f22;--soft:#4a3a17;--pale:#e9e4d8;--mute:#a9a597;
+--changed:#6cb6ff;--added:#7ccf8a;--removed:#f0716b;
+--mincho:"Shippori Mincho","Yu Mincho","Hiragino Mincho ProN",serif;
+--mono:Consolas,"SFMono-Regular",Menlo,monospace}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;background:var(--ink)}
+body{margin:0;background:var(--straw);color:var(--ink);font:16px/1.85 "Zen Kaku Gothic New","Hiragino Sans","Yu Gothic UI",sans-serif;overflow-x:clip;word-break:auto-phrase}
+h1,h2,h3,p,ul,dl,dd,figure{margin:0;padding:0}ul{list-style:none}
+h1,h2{font-family:var(--mincho);font-weight:700;line-height:1.35;text-wrap:balance}
+h1{font-size:clamp(36px,6.4vw,64px);line-height:1.2}h2{font-size:clamp(28px,4vw,42px)}
+h3{font-size:19px;line-height:1.5}
+a{color:inherit;text-underline-offset:4px}
+:focus-visible{outline:3px solid var(--changed);outline-offset:3px;border-radius:4px}
+kbd{font:14px/1 var(--mono);border:1px solid;border-radius:5px;padding:3px 6px;white-space:nowrap}
+.band{padding:clamp(64px,9vw,120px) max(5vw,18px)}
+.in{max-width:1120px;margin-inline:auto}
+.ink{background:var(--ink);color:var(--pale)}
+
+nav{display:flex;align-items:center;gap:24px;padding:18px max(5vw,18px);max-width:1240px;margin:auto}
+nav b{display:flex;align-items:center;gap:10px;font-size:18px;margin-right:auto}nav svg{width:34px}
+nav a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none;font-weight:700}nav a:hover{text-decoration:underline}
+
+.hero{background:linear-gradient(#f3dda2,#e6bf68 45%,var(--gold) 75%);position:relative;overflow:hidden}
+.top{text-align:center;padding:clamp(20px,4vw,48px) max(5vw,18px) 34px}
+.top p{max-width:36em;margin:18px auto 26px;font-size:17px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:10px 26px;border-radius:10px;background:var(--ink);color:#fff;font-weight:700;text-decoration:none}
+.btn:hover{background:#3a3424}
+.top small{display:block;margin-top:12px;font-size:14px}
+
+/* アプリの画面の見本 */
+.app{position:relative;max-width:1000px;margin:0 auto;width:calc(100% - 36px);background:#1e1f22;color:#d7d9de;border-radius:8px;overflow:hidden;box-shadow:0 24px 0 -10px #a77825;font:13px/1.5 "Segoe UI","Hiragino Sans","Yu Gothic UI",system-ui,sans-serif;text-align:left;word-break:normal;white-space:nowrap;display:grid;grid-template:"head head head" 28px "tree split editor" 306px "tree split hsplit" 4px "tree split term" 168px "stat stat stat" 23px/220px 4px minmax(0,1fr)}
+.app button{font:inherit;color:inherit;background:none;border:0;padding:0;text-align:left;cursor:pointer}
+.app svg{fill:none;stroke:currentColor;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ib{width:24px;height:22px;display:inline-grid;place-items:center;color:#8a8f99;flex:none}
+.bar{grid-area:head;background:#16171a;border-bottom:1px solid #2c2e33;padding:0 6px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,340px) minmax(max-content,1fr);align-items:center;gap:8px}
+.bar>span:first-child{display:flex;align-items:center;gap:8px;overflow:hidden}.bar>span:last-child{display:flex;gap:2px;justify-self:end}
+.find{display:flex;align-items:center;justify-content:space-between;gap:8px;height:20px;border:1px solid #2c2e33;border-radius:5px;background:#1e1f22;color:#8a8f99;padding:0 8px;font-size:12px;overflow:hidden}.find small{font-size:11px}
+.tree{grid-area:tree;background:#191a1c;border-right:1px solid #2c2e33;overflow:hidden}
+.th{display:flex;align-items:center;gap:2px;min-height:26px;padding:2px 6px 2px 8px;font-size:12px}.th b{flex:1;font-weight:600;overflow:hidden;text-overflow:ellipsis}
+.th button{border:1px solid #2c2e33;border-radius:3px;padding:0 6px;margin-left:2px;font-size:11px;color:#8a8f99}
+.th button:hover{border-color:#d8a74a;color:#d7d9de}.th [aria-pressed=true]{background:#d8a74a!important;border-color:#d8a74a;color:#1e1f22!important}
+.row{display:flex;width:100%;padding:1px 4px!important;white-space:pre}
+.row span:nth-child(2){margin-left:auto;font-size:11px;font-weight:700;padding-left:6px;align-self:center}
+.row i{font-style:normal;color:#8a8f99}.row.d1{padding-left:16px!important}.row.dot span:nth-child(2){font-size:9px}
+button.row:hover{background:#2a2c31}.row[aria-pressed=true]{background:#2f3a52!important;box-shadow:inset 2px 0 #d8a74a}
+.M{color:var(--changed)}.A{color:var(--added)}.D{color:var(--removed)}.gone{color:#8a8f99;text-decoration:line-through}.dim{color:#8a8f99}
+.sp{background:#16171a;position:relative}.sp::after{content:"";position:absolute;left:50%;top:50%;width:3px;height:3px;border-radius:50%;background:#8a8f99;transform:translate(-50%,-50%);box-shadow:var(--dots)}
+.sp.v{grid-area:split;--dots:0 -6px #8a8f99,0 6px #8a8f99}.sp.h{grid-area:hsplit;--dots:-6px 0 #8a8f99,6px 0 #8a8f99}
+.ed{grid-area:editor;display:flex;flex-direction:column;overflow:hidden}
+.tabs{height:30px;flex:none;background:#16171a;border-bottom:1px solid #2c2e33;display:flex}
+.tabs button{display:flex;align-items:center;gap:6px;padding:0 6px 0 12px;border-right:1px solid #2c2e33;color:#8a8f99;font-size:12.5px}
+.tabs button svg{visibility:hidden}.tabs [aria-pressed=true]{background:#1e1f22;color:#d7d9de;box-shadow:inset 0 2px #d8a74a}.tabs [aria-pressed=true] svg{visibility:visible}
+.diffbar{display:flex;align-items:center;gap:8px;padding:3px 8px;background:#191a1c;border-bottom:1px solid #2c2e33;flex:none;overflow:hidden}.diffbar span:last-child{margin-left:auto}.diffbar span:first-child{overflow:hidden;text-overflow:ellipsis}
+.pill{border:1px solid #2c2e33;border-radius:3px;padding:0 8px;background:#1e1f22;color:#d7d9de}
+.code{font:13.5px/1.5 Consolas,Menlo,"BIZ UDGothic","MS Gothic",monospace;flex:1;overflow:auto}
+.code div{display:flex;white-space:pre;width:max-content;min-width:100%;position:relative}
+.code i{font-style:normal;background:#191a1c;border-right:1px solid #2c2e33;color:#8a8f99;width:38px;text-align:right;padding-right:8px;margin-right:6px;flex:none}
+.code .add{background:#7ccf8a0f}.code .add>span{background:#7ccf8a2e}.code .add i{box-shadow:inset -3px 0 var(--added)}
+.code .del{background:#f0716b12}.code .del>span{background:#f0716b38}.code .del i{box-shadow:inset -3px 0 var(--removed)}
+.code .hit{background:#2f3a52}
+.k{color:#c792ea}.n{color:#f78c6c}.c{color:#697080}.f{color:#82aaff}.t{color:#ffcb6b}
+.term{grid-area:term;border-top:1px solid #2c2e33;display:flex;flex-direction:column;overflow:hidden}
+.tt{display:flex;align-items:center;gap:2px;height:28px;flex:none;padding:0 6px 0 8px;font-size:12px}
+.tt>span{display:flex;align-items:center;gap:6px;height:100%;padding:0 8px;border-bottom:2px solid #d8a74a}.tt .ib:nth-child(3){margin-left:auto}
+.out{font:13.5px/1.5 Consolas,Menlo,"BIZ UDGothic","MS Gothic",monospace;padding:4px 0 0 6px}
+.out button{color:#89ddff;text-decoration:underline;padding:4px 0}.out b{color:var(--gold)}
+.stat{grid-area:stat;background:#16171a;border-top:1px solid #2c2e33;padding:0 8px;display:flex;align-items:center;gap:12px;font-size:12px;overflow:hidden}
+.stat span:first-child{display:flex;align-items:center;gap:4px}.stat .pos{margin-left:auto}
+#grass{display:block;width:100%;height:260px;margin-top:-70px;position:relative;pointer-events:none}
+.cap{position:relative;background:var(--ink);color:var(--mute);text-align:center;font-size:14px;padding:4px 18px 0}
+
+/* 一日の流れ：一本の茎に沿って並べる */
+.flow{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(32px,6vw,88px)}
+.flow>div p{margin-top:20px;color:#cfcabd}
+.stem{border-left:3px solid var(--gold);display:grid;gap:40px;padding-left:34px}
+.stem li{position:relative}
+.stem li::before{content:"";position:absolute;left:-46px;top:2px;width:15px;height:30px;background:var(--gold);border-radius:100% 0;transform:rotate(14deg);transform-origin:50% 100%}
+.stem p{color:#cfcabd;margin-top:4px}
+.marks{display:flex;flex-wrap:wrap;gap:6px 20px;margin-top:10px;font:15px var(--mono)}
+
+.still{display:grid;gap:34px}.still>p{max-width:40em}
+.note{background:#433519;color:#f2e1b0;border-radius:8px;padding:16px 20px;display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;font-size:15px}
+.note span{margin-right:auto}.note b{border:1px solid #f2e1b080;border-radius:6px;padding:3px 12px;font-weight:400}
+.can{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:34px 44px;margin-top:56px}
+.can li{border-top:2px solid var(--ink);padding-top:16px}.can p{margin-top:6px}
+
+.less{background:var(--gold)}
+.less .in{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:36px clamp(32px,6vw,88px);align-items:center}
+.less p{margin-top:18px}
+.less li{font-family:var(--mincho);font-size:clamp(21px,2.7vw,28px);line-height:1.5;padding:12px 0;border-bottom:1px solid #1e1f2255}
+
+.name .in{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,6fr);gap:36px clamp(32px,6vw,88px);align-items:center}
+.name svg{width:min(100%,320px);display:block;margin:auto}.name p{margin-top:18px;color:#cfcabd}
+
+.get{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:16px;margin-top:36px}
+.get a{display:block;background:var(--ink);color:var(--pale);border-radius:14px;padding:24px 26px;text-decoration:none;border:4px solid var(--ink)}
+.get a:hover,.get a.mine{background:var(--gold);color:var(--ink)}
+.get strong{display:block;font-size:24px;line-height:1.4}.get span{display:block;font-size:15px}
+.get em{font:700 34px/1.2 var(--mincho);display:block;margin-top:18px}
+.how{display:grid;gap:14px;margin-top:40px}.how div{display:grid;grid-template-columns:7em minmax(0,1fr);gap:4px 20px}.how dt{font-weight:700}
+code{font-family:var(--mono);font-size:14px;overflow-wrap:anywhere}
+.cheer{background:var(--gold);padding-block:clamp(48px,6vw,80px)}
+.cheer .in{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px 48px;align-items:center}.cheer h2{font-size:clamp(24px,3vw,32px)}.cheer p{margin-top:12px;max-width:40em}
+.btn[aria-disabled]{background:none;color:var(--ink);border:2px dashed}
+footer{background:var(--ink);color:var(--pale);padding:40px max(5vw,18px)}
+footer .in{display:flex;flex-wrap:wrap;gap:8px 28px;align-items:center}footer b{margin-right:auto}footer a{display:inline-flex;min-height:44px;align-items:center}
+
+@media(max-width:760px){
+.flow,.less .in,.name .in,.cheer .in{grid-template-columns:minmax(0,1fr)}
+nav .opt{display:none}
+.opt{display:none}.app{grid-template-columns:118px 4px minmax(0,1fr);width:calc(100% - 24px)}.bar{grid-template-columns:auto minmax(0,1fr) auto}#open-name,.th .ib{display:none}.code i{width:26px;padding-right:5px}
+.how div{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <nav aria-label="ページ内">
+    <b><svg viewBox="100 100 824 824" aria-hidden="true"><rect x="100" y="100" width="824" height="824" rx="184" fill="#1e1f22"/><path d="M380 360 245 512 380 664M644 360 779 512 644 664" fill="none" stroke="#e9e4d8" stroke-width="56" stroke-linecap="round" stroke-linejoin="round"/><path d="M415 790Q440 500 625 230 590 550 415 790Z" fill="#d8a74a"/></svg>Karukaya</b>
+    <a class="opt" href="#flow">使い方</a><a class="opt" href="#name">名前のこと</a><a href="#download">ダウンロード</a>
+  </nav>
+  <div class="top">
+    <h1>風を止めないエディタ。</h1>
+    <p>Karukaya（カルカヤ）は、Claude Code や Codex などの AI CLI で開発する人のための、軽いデスクトップエディタです。AI が書き換えたファイルをすぐに見つけ、差分を確かめ、次の指示を出せます。</p>
+    <a class="btn" id="main-dl" href="#download">ダウンロード</a>
+    <small>個人でも仕事でも無料。Windows 11・Mac・Linux</small>
+  </div>
+  <figure class="app" aria-label="Karukaya の画面の見本">
+    <div class="bar"><span><span class="ib"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M1.5 4V12.5a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1V5.5a1 1 0 0 0-1-1H7.5L6 2.5H2.5a1 1 0 0 0-1 1Z"/></svg></span><span id="open-name"></span></span><span class="find">コマンドやファイルを探す<small class="opt">Ctrl+Shift+P</small></span><span><span class="ib"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M4 2v8 M2 6h4 M10 10h4 M8 2.5h5a1 1 0 0 1 1 1V6 M8 13.5H3a1 1 0 0 1-1-1V12"/></svg></span><span class="ib"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M2.5 4h11 M2.5 8h11 M2.5 12h11"/></svg></span></span></div>
+    <div class="tree"><div class="th"><b>karukaya-no</b><span class="ib"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M3.2 8a.8.8 0 1 0 1.6 0a.8.8 0 1 0-1.6 0Z M7.2 8a.8.8 0 1 0 1.6 0a.8.8 0 1 0-1.6 0Z M11.2 8a.8.8 0 1 0 1.6 0a.8.8 0 1 0-1.6 0Z"/></svg></span><button type="button" id="only" aria-pressed="false">変更 3</button></div><div id="tree"></div></div>
+    <div class="sp v"></div>
+    <div class="ed"><div class="tabs" id="tabs"></div>
+      <div class="diffbar"><span>HEAD との差分（赤：HEAD、緑：今の内容）</span><span class="pill opt">すべて元に戻す</span><span class="pill opt">左右に並べる</span><span class="pill">差分を閉じる</span></div>
+      <div class="code" id="code" tabindex="0" aria-label="差分の見本"></div></div>
+    <div class="sp h"></div>
+    <div class="term"><div class="tt"><span><svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M2 3h12v10H2z M4.5 6l2 2-2 2 M8 10h3.5"/></svg>claude</span><span class="ib" style="border:0;padding:0"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M8 3v10 M3 8h10"/></svg></span><span class="ib" style="border:0;padding:0"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M3 13h10 M5 10.5 10.5 5 12.5 7 7 12.5H5z"/></svg></span><span class="ib" style="border:0;padding:0"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M2.5 8a5.5 5.5 0 1 0 1.6-3.9 M3.5 1.8v2.8h2.8"/></svg></span></div>
+      <div class="out">
+        <div><b>&gt;</b> 風の強さで、穂の揺れ方を変えて</div>
+        <div>揺れの計算を直しました。</div>
+        <div><button type="button" data-f="0" data-l="4">src/wind.ts:4</button>　<button type="button" data-f="1" data-l="2">src/ear.ts:2</button></div>
+      </div></div>
+    <div class="stat"><span class="dim"><svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M5 2.5v11 M5 10a4 4 0 0 0 4-4h1 M12 6a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0Z"/></svg>main</span><span class="M">変更 3</span><span class="pos dim" id="pos"></span><span class="opt">TypeScript</span><span class="dim opt">UTF-8  LF</span></div>
+  </figure>
+  <canvas id="grass" aria-hidden="true"></canvas>
+</header>
+<p class="cap">画面の見本です。ファイル名や「変更 3」、ターミナルの青いパスを押してみてください（パスは、アプリでは Ctrl+クリック）。</p>
+
+<main>
+<section class="band ink" id="flow">
+  <div class="in flow">
+    <div>
+      <h2>指示して、見つけて、確かめる。</h2>
+      <p>いつもの AI CLI を、Karukaya のターミナルでそのまま動かします。専用のチャット画面も、新しい契約もありません。</p>
+      <p>キーは Windows・Linux のものです。Mac では Ctrl を ⌘ に読み替えてください。</p>
+    </div>
+    <ul class="stem">
+      <li><h3>AI に指示する</h3><p>フォルダを開くと、ターミナルがそこで起動します。長い指示はメモに書いて、<kbd>Ctrl+Enter</kbd> でターミナルに送れます。</p></li>
+      <li><h3>変わったファイルを見つける</h3><p>AI が書き換えたファイルには、ツリーに印が付きます。変わったファイルだけを並べることもできます。</p>
+        <div class="marks"><span class="M">M 変更</span><span class="A">A 追加</span><span class="D">D 削除</span></div></li>
+      <li><h3>差分を確かめる</h3><p><kbd>Ctrl+Shift+D</kbd> で、変わったところを色分けして見られます。ブランチで作業しているときは、分かれた地点から比べます。</p></li>
+      <li><h3>次の指示を出す</h3><p>気になる行を選んで <kbd>Ctrl+Shift+Enter</kbd>。行の場所がターミナルに入るので、続けて「ここを直して」と頼めます。</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band">
+  <div class="in">
+    <div class="still">
+      <h2>AI が何度書き換えても、手は止まりません。</h2>
+      <p>編集していないファイルは、確認なしで読み込み直します。カーソルとスクロールの位置も、できるだけそのままです。知らせるのは、あなたの未保存の編集と重なったときだけ。それも、作業をさえぎるダイアログではなく、エディタの上の細い帯で伝えます。</p>
+      <div class="note" role="img" aria-label="通知の帯の見本"><span>外部で変更されました。自分の編集はそのまま残しています。</span><b>自分の編集を残す</b><b>外部の変更を取り込む</b><b>差分を見る</b></div>
+    </div>
+    <ul class="can">
+      <li><h3>パスから、その行へ</h3><p>ターミナルに出た <code>src/foo.ts:12</code> を Ctrl+クリックすると、その行が開きます。</p></li>
+      <li><h3>WSL と SSH の先も、手元のように</h3><p>サーバーのフォルダでも、ツリー・差分・ターミナル・検索をそのまま使えます。</p></li>
+      <li><h3>フォルダ全体から探す</h3><p>検索と置換、コマンドパレット。ファイルもコマンドも、名前で探して開けます。</p></li>
+      <li><h3>Markdown と図を並べて</h3><p>AI が書いた文書を、整えた表示で確かめられます。mermaid の図も描きます。</p></li>
+      <li><h3>消えない下書き</h3><p>メモは、Karukaya を閉じても残ります。書きかけの指示を、置いておけます。</p></li>
+      <li><h3>自動の更新</h3><p>新しい版は裏で用意します。入れ替えるのは、あなたがボタンを押したときだけです。</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band less">
+  <div class="in">
+    <div><h2>軽さのために、入れていない機能。</h2>
+    <p>Karukaya は、すぐに起動し、待たされずに使えることを何より大切にしています。そのため、次の機能はあえて入れていません。</p>
+    <p>コードを書く手伝いは、お使いの AI CLI がしてくれます。ビルドや Git の操作は、いつもどおりターミナルで行えます。</p></div>
+    <ul><li>内蔵の AI チャット</li><li>インライン補完</li><li>拡張機能</li><li>デバッガー</li><li>コミットやブランチ操作の画面</li></ul>
+  </div>
+</section>
+
+<section class="band ink name" id="name">
+  <div class="in">
+    <svg viewBox="180 190 664 640" role="img" aria-label="Karukaya の印。山かっこの間に、刈萱の穂が一本立っている">
+      <path d="M380 360 245 512 380 664M644 360 779 512 644 664" fill="none" stroke="#e9e4d8" stroke-width="56" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M415 790Q440 500 625 230 590 550 415 790Z" fill="#d8a74a"/><path d="M440 740Q520 470 600 300" fill="none" stroke="#1e1f22" stroke-width="10" stroke-linecap="round" opacity=".45"/></svg>
+    <div><h2>刈萱という草のこと。</h2>
+    <p>刈萱（かるかや）は、秋の野に穂を出すイネ科の草です。華やかな花はありませんが、細い茎で風を受け、なびいて、また立ちます。</p>
+    <p>AI がファイルを次々に書き換えていくのは、野を渡る風に似ています。さえぎらず、見失わず、静かにそばに立っている。そんな道具でありたいと思っています。</p>
+    <p>印は、コードの山かっこの間に立つ一本の穂。画面の差し色も、この穂の色です。</p></div>
+  </div>
+</section>
+
+<section class="band" id="download">
+  <div class="in">
+    <h2>ダウンロード</h2>
+    <!-- 1.0.1 を公開したら、3 つのリンクを releases/latest/download/Karukaya_Windows-setup.exe・Karukaya_Mac.dmg・Karukaya_Linux_amd64.deb に替える（その後はずっと最新の版を指す） -->
+    <div class="get">
+      <a data-os="win" href="https://github.com/digileap-jp/karukaya-releases/releases/download/v1.0.0/Karukaya_1.0.0_Windows-setup.exe"><strong>Windows</strong><span>Windows 11</span><em>5.9 MB</em></a>
+      <a data-os="mac" href="https://github.com/digileap-jp/karukaya-releases/releases/download/v1.0.0/Karukaya_1.0.0_Mac.dmg"><strong>Mac</strong><span>Apple シリコン・Intel</span><em>14.3 MB</em></a>
+      <a data-os="linux" href="https://github.com/digileap-jp/karukaya-releases/releases/download/v1.0.0/Karukaya_1.0.0_Linux_amd64.deb"><strong>Linux</strong><span>Ubuntu 22.04 以降・Debian（x86_64）</span><em>8.1 MB</em></a>
+    </div>
+    <dl class="how">
+      <div><dt>Windows</dt><dd>ダウンロードしたファイルを開き、案内に従います。「PC が保護されました」と出たら、「詳細情報」で発行元が DIGILEAP, LIMITED LIABILITY COMPANY であることを確かめてから「実行」を押してください。</dd></div>
+      <div><dt>Mac</dt><dd>開いて、Karukaya を「アプリケーション」にドラッグします。Apple の公証を受けています。</dd></div>
+      <div><dt>Linux</dt><dd>ダウンロードしたフォルダで <code>sudo apt install ./Karukaya_1.0.0_Linux_amd64.deb</code> を実行します。</dd></div>
+    </dl>
+  </div>
+</section>
+<section class="band cheer" id="cheer">
+  <div class="in">
+    <div><h2>Karukaya を応援する</h2>
+    <p>Karukaya は無料で、すべての機能を使えます。気に入った方が開発を応援できる仕組みを、いま準備しています。</p></div>
+    <!-- 支払いリンクができたら、ここをリンクのボタンに替え、特定商取引法に基づく表記のページを足す -->
+    <span class="btn" aria-disabled="true">準備中</span>
+  </div>
+</section>
+</main>
+
+<footer><div class="in"><b>© 2026 DigiLeap LLC</b>
+  <a href="https://github.com/digileap-jp/karukaya-releases#readme">くわしい使い方</a>
+  <a href="https://github.com/digileap-jp/karukaya-releases/releases">変更点とほかの版</a>
+  <a href="https://digileap.jp/privacy/">プライバシーポリシー</a></div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+
+// 画面の見本
+const files=[
+ {n:'wind.ts',m:'M',l:[['','// 風の強さ（0〜1）を、穂の傾きに変える'],['','export function sway(wind: number, t: number) {'],['del','  return Math.sin(t) * 10;'],['add','  const gust = Math.sin(t) + Math.sin(t * 2.3) / 2;'],['add','  return gust * wind * MAX_LEAN;'],['','}'],['',''],['','export function settle(lean: number) {'],['','  return lean * 0.92; // ゆっくり立ち直る'],['','}']]},
+ {n:'ear.ts',m:'A',l:[['add','export class Ear {'],['add','  constructor(readonly height: number) {}'],['add',''],['add','  bend(wind: number) {'],['add','    return wind * this.height;'],['add','  }'],['add','}']]}];
+const row=(name,mark,c,i,d)=>`<${i>=0?'button type="button" data-f="'+i+'"':'div'} class="row ${d?'d1':''}"><span class="${c}">  ${name}</span><span class="${c==='gone'?'D':c}">${mark}</span></${i>=0?'button':'div'}>`;
+let cur=0,only=false;
+const tree=()=>{
+  $('tree').innerHTML=(only?'<div class="row dim"><span>src</span></div>':'<div class="row dot"><span><i>▾ </i>src</span><span class="M">●</span></div>')
+    +row('ear.ts','A','A',1,1)+(only?row('old-sway.ts','D','gone',-1,1):'')+row('wind.ts','M','M',0,1)
+    +(only?'':row('package.json','','',-1,0)+row('README.md','','',-1,0));
+  $('only').setAttribute('aria-pressed',String(only));mark();
+};
+const mark=()=>{for(const b of document.querySelectorAll('#tree [data-f],#tabs [data-f]'))b.setAttribute('aria-pressed',String(+b.dataset.f===cur))};
+$('tabs').innerHTML=files.map((f,i)=>`<button type="button" data-f="${i}">${f.n}<svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M4.5 4.5l7 7 M11.5 4.5l-7 7"/></svg></button>`).join('');
+// 文字の色付け（アプリの配色に合わせた簡単なもの）
+const paint=(el,text)=>{
+  const re=/(\/\/.*)|\b(export|function|return|const|class|constructor|readonly)\b|\b(\d+(?:\.\d+)?)\b|\b(number|Ear)\b|\b([a-z]\w*)(?=\()/g;let at=0;
+  for(const m of text.matchAll(re)){el.append(text.slice(at,m.index));const t=document.createElement('span');t.className=m[1]?'c':m[2]?'k':m[3]?'n':m[4]?'t':'f';t.textContent=m[0];el.append(t);at=m.index+m[0].length}
+  el.append(text.slice(at)||(at?'':' '));
+};
+const show=(i,hit)=>{
+  const f=files[i];let n=0;cur=i;
+  $('open-name').textContent='karukaya-no ＞ src/'+f.n;$('pos').textContent=(hit||1)+' 行, 1 列';
+  $('code').replaceChildren(...f.l.map(([k,t])=>{
+    const line=document.createElement('div'),no=document.createElement('i'),s=document.createElement('span');
+    const num=k==='del'?'':++n;
+    no.textContent=num;line.className=k+(hit&&num===hit?' hit':'');paint(s,t);
+    line.append(no,s);return line}));
+  mark();
+};
+tree();$('only').addEventListener('click',()=>{only=!only;tree()});
+document.querySelector('.app').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b)show(+b.dataset.f,+b.dataset.l||0)});
+show(0,0);
+
+// 見ている人の OS のボタンを目立たせる（スマホでは何もしない）
+const ua=navigator.userAgent,os=/Android|iPhone|iPad/.test(ua)||(/Mac/.test(ua)&&navigator.maxTouchPoints>1)?'':/Windows/.test(ua)?'win':/Mac/.test(ua)?'mac':/Linux/.test(ua)?'linux':'';
+const mine=os&&document.querySelector(`[data-os=${os}]`);
+if(mine){mine.classList.add('mine');$('main-dl').href=mine.href;$('main-dl').textContent={win:'Windows',mac:'Mac',linux:'Linux'}[os]+' 版をダウンロード'}
+
+// 風に揺れる刈萱。奥は金色、手前は墨で、下の帯につながる
+const cv=$('grass'),g=cv.getContext('2d'),still=matchMedia('(prefers-reduced-motion:reduce)');
+let W=0,H=0,blades=[],mx=-999,raf=0,seen=true,last=0;
+let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+const plant=()=>{
+  const d=Math.min(devicePixelRatio||1,2);W=cv.clientWidth;H=cv.clientHeight;
+  cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0);seed=7;blades=[];
+  [['#bd8a30',.8,9],['#80591c',.7,11],['#1e1f22',.58,8]].forEach(([c,h,gap],z)=>{
+    for(let x=-20;x<W+20;x+=gap*(.5+rnd()))blades.push({x,c,z,h:H*h*(.5+rnd()*.5),w:1.6+z*.7+rnd()*1.4,p:rnd()*1.4,lean:(rnd()-.3)*26,ear:rnd()<.3})});
+};
+const leaf=(x,y,a,l,w)=>{g.save();g.translate(x,y);g.rotate(a);g.beginPath();g.moveTo(0,0);g.quadraticCurveTo(w,-l*.5,0,-l);g.quadraticCurveTo(-w,-l*.5,0,0);g.fill();g.restore()};
+const draw=t=>{
+  g.clearRect(0,0,W,H);
+  let z=-1;
+  for(const b of blades){
+    if(b.z!==z){z=b.z;g.fillStyle=b.c;if(z===2)g.fillRect(0,H-14,W,14)}
+    const wave=Math.sin(t*.0009-b.x*.006+b.p)+.4*Math.sin(t*.0021-b.x*.011);
+    const near=Math.max(0,1-Math.abs(b.x-mx)/110),push=near*(b.x<mx?-1:1)*34;
+    const s=b.lean+(wave*.5+.6)*b.h*.16+push,tx=b.x+s,ty=H-b.h+Math.abs(s)*.14,qx=b.x+s*.2,qy=H-b.h*.55;
+    g.beginPath();g.moveTo(b.x-b.w,H);g.quadraticCurveTo(qx-b.w*.6,qy,tx,ty);g.quadraticCurveTo(qx+b.w*.6,qy,b.x+b.w,H);g.fill();
+    if(b.ear){const a=Math.atan2(tx-qx,qy-ty);
+      for(let i=0;i<5;i++){const k=i*b.h*.055;leaf(tx-Math.sin(a)*k,ty+Math.cos(a)*k,a+(i%2?.5:-.35)+.12,b.h*.13+5,3.2+b.z*.8)}}
+  }
+};
+const loop=t=>{raf=0;if(t-last>30){last=t;draw(t)}if(seen&&!still.matches)raf=requestAnimationFrame(loop)};
+const wake=()=>{if(still.matches)draw(0);else if(seen&&!raf)raf=requestAnimationFrame(loop)};
+const size=new ResizeObserver(()=>{plant();draw(last);wake()});size.observe(cv);
+const view=new IntersectionObserver(([e])=>{seen=e.isIntersecting;wake()});view.observe(cv);
+still.addEventListener('change',wake);
+document.querySelector('.hero').addEventListener('pointermove',e=>{mx=e.clientX});
+document.querySelector('.hero').addEventListener('pointerleave',()=>{mx=-999});
+}
+</script>
+</body>
+</html>
