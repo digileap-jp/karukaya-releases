@@ -21,15 +21,16 @@ AI が書き換えたファイルをすぐに見つけ、差分を確かめ、�
 
 ## ダウンロード
 
-[Releases](https://github.com/digileap-jp/karukaya-releases/releases/latest) から、使っている OS のファイルをダウンロードしてください。
+使っている OS のファイルを、下の表のリンクからダウンロードしてください（いつも最新の版が落ちてきます）。
+変更点は [Releases](https://github.com/digileap-jp/karukaya-releases/releases/latest) にあります。
 
 | OS | ファイル |
 |---|---|
-| Windows 11 | `Karukaya_<版>_Windows-setup.exe` |
-| Mac（Apple シリコン・Intel のどちらも） | `Karukaya_<版>_Mac.dmg` |
-| Linux（Ubuntu 22.04 以降・Debian） | `Karukaya_<版>_Linux_amd64.deb` |
+| Windows 11 | [Karukaya_Windows-setup.exe](https://github.com/digileap-jp/karukaya-releases/releases/latest/download/Karukaya_Windows-setup.exe) |
+| Mac（Apple シリコン・Intel のどちらも） | [Karukaya_Mac.dmg](https://github.com/digileap-jp/karukaya-releases/releases/latest/download/Karukaya_Mac.dmg) |
+| Linux（Ubuntu 22.04 以降・Debian） | [Karukaya_Linux_amd64.deb](https://github.com/digileap-jp/karukaya-releases/releases/latest/download/Karukaya_Linux_amd64.deb) |
 
-ほかのファイル（`.app.tar.gz`・`.sig`・`latest.json`）は、自動の更新で使うものです。ダウンロードしなくてかまいません。
+ほかのファイル（`.app.tar.gz`・`latest.json`）は、自動の更新で使うものです。ダウンロードしなくてかまいません。
 
 新しい版が出ると、起動したときに裏でダウンロードし、ステータスバーの右端に「再起動して vX.Y.Z に更新」と出ます（1.0.0 から）。押したときだけ、Karukaya を再起動して新しい版にします（勝手には再起動しません）。保存していない変更があるときは、先に確かめます。Linux では、入れ替えるときにパスワードを聞かれます。
 
@@ -41,7 +42,7 @@ Karukaya には、DigiLeap LLC の電子署名をしています（Mac は Apple
 
 ### Windows
 
-1. `Karukaya_<版>_Windows-setup.exe` を開く
+1. `Karukaya_Windows-setup.exe` を開く
 2. セットアップの案内に従う
 
 「Windows によって PC が保護されました」と出たときは、「詳細情報」を押し、発行元が「DIGILEAP, LIMITED LIABILITY COMPANY」になっていることを確かめてから、「実行」を押してください（出始めたばかりのアプリには、しばらく出ることがあります）。
@@ -50,7 +51,7 @@ Karukaya には、DigiLeap LLC の電子署名をしています（Mac は Apple
 
 ### Mac
 
-1. `Karukaya_<版>_Mac.dmg` を開き、Karukaya を「アプリケーション」にドラッグする
+1. `Karukaya_Mac.dmg` を開き、Karukaya を「アプリケーション」にドラッグする
 2. 「アプリケーション」の Karukaya を開く。「インターネットからダウンロードされたアプリケーションです」と出たら、「開く」を押す
 
 ターミナルで `karukaya .` と打って起動できるようにするには、Karukaya のメニューの「Karukaya」→「ターミナルから起動できるようにする…」を一度押します（下の「ターミナルから起動する」）。
@@ -58,7 +59,7 @@ Karukaya には、DigiLeap LLC の電子署名をしています（Mac は Apple
 ### Linux
 
 ```bash
-sudo apt install ./Karukaya_<版>_Linux_amd64.deb
+sudo apt install ./Karukaya_Linux_amd64.deb
 ```
 
 アプリの一覧から Karukaya を開けます。消すときは `sudo apt remove karukaya` です。
