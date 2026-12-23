@@ -115,14 +115,11 @@ button.row:hover{background:#2a2c31}.row[aria-pressed=true]{background:#2f3a52!i
 .get em{font:700 34px/1.2 var(--mincho);display:block;margin-top:18px}
 .how{display:grid;gap:14px;margin-top:40px}.how div{display:grid;grid-template-columns:7em minmax(0,1fr);gap:4px 20px}.how dt{font-weight:700}
 code{font-family:var(--mono);font-size:14px;overflow-wrap:anywhere}
-.cheer{background:var(--gold);padding-block:clamp(48px,6vw,80px)}
-.cheer .in{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px 48px;align-items:center}.cheer h2{font-size:clamp(24px,3vw,32px)}.cheer p{margin-top:12px;max-width:40em}
-.btn[aria-disabled]{background:none;color:var(--ink);border:2px dashed}
 footer{background:var(--ink);color:var(--pale);padding:40px max(5vw,18px)}
 footer .in{display:flex;flex-wrap:wrap;gap:8px 28px;align-items:center}footer b{margin-right:auto}footer a{display:inline-flex;min-height:44px;align-items:center}
 
 @media(max-width:760px){
-.flow,.less .in,.name .in,.cheer .in{grid-template-columns:minmax(0,1fr)}
+.flow,.less .in,.name .in{grid-template-columns:minmax(0,1fr)}
 nav .opt{display:none}
 .opt{display:none}.app{grid-template-columns:118px 4px minmax(0,1fr);width:calc(100% - 24px)}.bar{grid-template-columns:auto minmax(0,1fr) auto}#open-name,.th .ib{display:none}.code i{width:26px;padding-right:5px}
 .how div{grid-template-columns:1fr}}
@@ -232,14 +229,6 @@ nav .opt{display:none}
       <div><dt>Mac</dt><dd>開いて、Karukaya を「アプリケーション」にドラッグします。Apple の公証を受けています。</dd></div>
       <div><dt>Linux</dt><dd>ダウンロードしたフォルダで <code>sudo apt install ./Karukaya_Linux_amd64.deb</code> を実行します。</dd></div>
     </dl>
-  </div>
-</section>
-<section class="band cheer" id="cheer">
-  <div class="in">
-    <div><h2>Karukaya を応援する</h2>
-    <p>Karukaya は無料で、すべての機能を使えます。気に入った方が開発を応援できる仕組みを、いま準備しています。</p></div>
-    <!-- 支払いリンクができたら、ここをリンクのボタンに替え、特定商取引法に基づく表記のページを足す -->
-    <span class="btn" aria-disabled="true">準備中</span>
   </div>
 </section>
 </main>
